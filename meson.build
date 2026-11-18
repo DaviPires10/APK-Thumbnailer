@@ -5,7 +5,7 @@ project(
     meson_version: '>=1.2',
     default_options: [
         'buildtype=release',
-        'c_std=gnu11',
+        'c_std=gnu99',
     ],
 )
 

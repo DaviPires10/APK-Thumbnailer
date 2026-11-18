@@ -16,7 +16,7 @@ The following libraries and tools are required:
 - [libwebp](https://developers.google.com/speed/webp)
 - Meson
 - Ninja
-- A C compiler with C11 support (GCC or Clang)
+- A C compiler with C99 support (GCC or Clang)
 
 ---
 
