@@ -40,7 +40,7 @@ executable(
 
 # Install .thumbnailer file
 thumbnailer_conf = configuration_data()
-thumbnailer_conf.set('BINDIR', get_option('prefix') / get_option('bindir'))
+thumbnailer_conf.set('BINDIR', join_paths(get_option('prefix'), get_option('bindir')))
 thumbnailer_conf.set(
     'MIME_TYPES',
     'application/vnd.android.package-archive;',
