@@ -148,7 +148,7 @@ int main(int argc, char **argv) {
 
   resources = parse_arsc_table(resources_data, resources_size);
 
-  ResourceValue resolved_icon = arsc_table_resolve(resources, icon_id, 1);
+  ResourceValue resolved_icon = arsc_table_resolve(resources, icon_id, 0);
   if (resolved_icon.type != TYPE_STRING || !resolved_icon.data.string) {
     fprintf(stderr, "Failed to resolve icon path from resources.arsc\n");
     goto cleanup;
