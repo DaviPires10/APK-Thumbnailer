@@ -89,9 +89,29 @@ apk-thumbnailer -i app.apk -o thumbnail.png -s 256
 
 ---
 
+## License and attribution
+
+This project is a C rewrite of
+[kde-thumbnailer-apk](https://github.com/z3ntu/kde-thumbnailer-apk).
+
+Original work:
+
+- Copyright (C) 2013 Ni Hui <shuizhuyuanluo@126.com>
+- Copyright (C) 2017-2024 Luca Weiss <luca (at) z3ntu (dot) xyz>
+
+C rewrite and additional work:
+
+- Copyright (C) 2026 Davi Pires <davipiresalvesdacunha2@gmail.com>
+
+The original project is licensed under
+`GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL`.
+This project is distributed under `GPL-3.0-only`; see [LICENSE](LICENSE).
+
+---
+
 ## Credits
 
-- [kde-thumbnailer-apk](https://github.com/z3ntu/kde-thumbnailer-apk) for the original implementation and APK parsing logic.
+- [kde-thumbnailer-apk](https://github.com/z3ntu/kde-thumbnailer-apk) by Ni Hui and Luca Weiss for the original implementation and APK parsing logic.
 - [Just An Application](https://justanapplication.wordpress.com/tag/androidbinaryxml) for the documentation on the Android Binary XML format.
 - [Sens' AndroidBinaryXml Structure Visual](https://raw.githubusercontent.com/senswrong/AndroidBinaryXml/main/AndroidBinaryXml.png) for the visual breakdown of the chunk formats.
 - [Android VectorDrawable Documentation](https://developer.android.com/reference/android/graphics/drawable/VectorDrawable.html) for mapping Android attributes to standard vector geometry.

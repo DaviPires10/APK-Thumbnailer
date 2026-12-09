@@ -2,6 +2,7 @@ project(
     'apk-thumbnailer',
     'c',
     version: '1.0.0',
+    license: 'GPL-3.0-only',
     meson_version: '>=1.2',
     default_options: [
         'buildtype=release',
