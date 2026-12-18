@@ -28,16 +28,64 @@
 #include "resource_value.h"
 #include "string_pool.h"
 
+// ResTable_config constants
+enum {
+  CONFIG_UI_MODE_TYPE_MASK       = 0x0F,
+  CONFIG_UI_MODE_TYPE_NORMAL     = 0x00,
+  CONFIG_UI_MODE_TYPE_DESK       = 0x02,
+  CONFIG_UI_MODE_TYPE_CAR        = 0x03,
+  CONFIG_UI_MODE_TYPE_TELEVISION = 0x04,
+  CONFIG_UI_MODE_TYPE_APPLIANCE  = 0x05,
+  CONFIG_UI_MODE_TYPE_WATCH      = 0x06,
+  CONFIG_UI_MODE_TYPE_VR_HEADSET = 0x07,
+
+  CONFIG_UI_MODE_NIGHT_MASK = 0x30,
+  CONFIG_UI_MODE_NIGHT_ANY  = 0x00,
+  CONFIG_UI_MODE_NIGHT_NO   = 0x10,
+  CONFIG_UI_MODE_NIGHT_YES  = 0x20,
+};
+
+enum {
+  CONFIG_SCORE_LOCALE_PENALTY  = -1000,
+  CONFIG_SCORE_NIGHT_PENALTY   = -500,
+  CONFIG_SCORE_SCREEN_PENALTY  = -200,
+  CONFIG_SCORE_UI_MODE_PENALTY = -100,
+};
+
+// ResTable_package constants
+enum {
+  RES_TABLE_PACKAGE_HEADER_MIN_SIZE     = 272,
+  RES_TABLE_PACKAGE_TYPE_STRINGS_OFFSET = 268,
+};
+
+// ResTable_type constants
+enum {
+  RES_TABLE_TYPE_CONFIG_OFFSET = 20,
+};
+
+// Framework resource constants
+enum {
+  FRAMEWORK_PACKAGE_ID           = 0x01,
+  ANDROID_COLOR_WHITE            = 0x0106000b,
+  ANDROID_COLOR_BLACK            = 0x0106000c,
+  ANDROID_COLOR_TRANSPARENT      = 0x0106000d,
+  ANDROID_COLOR_BACKGROUND_DARK  = 0x0106000e,
+  ANDROID_COLOR_BACKGROUND_LIGHT = 0x0106000f,
+};
+
 typedef struct {
   uint32_t type_id;
+  bool is_color;
 
   ResourceValue *entries;
+  int32_t *entry_scores;
   size_t entry_count;
 } ArscType;
 
 typedef struct {
   uint8_t id;
 
+  StringPool type_pool;
   ArscType *types;
   size_t type_count;
   size_t types_capacity;
