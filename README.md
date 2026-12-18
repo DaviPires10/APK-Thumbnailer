@@ -1,21 +1,44 @@
 # APK Thumbnailer
 
-APK Thumbnailer is a fast and lightweight icon extractor for Android APK files, written in C.
+APK Thumbnailer is a small, fast icon extractor for Android APK files, written in C.
 
-It extracts the launcher icon from an APK and generates a thumbnail image, making it useful for file managers that support the [Freedesktop Thumbnail Management Specification](https://specifications.freedesktop.org/thumbnail-spec/thumbnail-spec-latest.html).
+It reads an APK directly, resolves the launcher icon declared in `AndroidManifest.xml`, and renders a PNG thumbnail. It supports legacy raster icons, Adaptive Icons, and Vector Drawables without requiring the Android runtime or SDK tools.
+
+It is designed for file managers that implement the [Freedesktop Thumbnail Management Specification](https://specifications.freedesktop.org/thumbnail-spec/thumbnail-spec-latest.html), and installs a `.thumbnailer` definition for `application/vnd.android.package-archive` files.
+
+---
+
+## Why This Project Exists
+
+This project grew out of frustration with the lack of lightweight alternatives that could extract APK icons without depending on Android SDK tools or a Java runtime. It was also a personal exercise driven by curiosity: learning C and its low-level tooling while exploring the internals of the Android resource and binary XML formats.
+
+The goal is a small native program that does one job directly, with minimal dependencies and no Android build chain.
+
+---
+
+## Features
+
+- Extracts PNG and WebP launcher icons.
+- Renders Adaptive Icons, including color and drawable backgrounds and foregrounds.
+- Renders Vector Drawables by converting Android Vector XML to SVG.
+- Resolves references through `resources.arsc`.
+- Selects appropriate resource configurations, preferring default, non-night, non-localized resources while preserving density-based icon selection.
+- Resolves common Android framework colors such as black, white, and transparent.
+- Handles Android Binary XML (AXML) for manifests and icon resources.
+- Works as a standalone CLI tool and as an installed Freedesktop thumbnailer.
 
 ---
 
 ## Dependencies
 
-The following libraries and tools are required:
+Build requirements:
 
 - [libzip](https://libzip.org)
-- [cairo](https://cairographics.org/)
+- [cairo](https://cairographics.org)
 - [librsvg](https://wiki.gnome.org/Projects/LibRsvg)
 - [libwebp](https://developers.google.com/speed/webp)
-- Meson
-- Ninja
+- [Meson](https://mesonbuild.com)
+- [Ninja](https://ninja-build.org)
 - A C compiler with C99 support (GCC or Clang)
 
 ---
@@ -27,7 +50,7 @@ meson setup build
 meson compile -C build
 ```
 
-The executable will be created at:
+The executable is created at:
 
 ```bash
 build/apk-thumbnailer
@@ -46,6 +69,8 @@ This installs:
 - `apk-thumbnailer` into `$prefix/bin`
 - `apk-thumbnailer.thumbnailer` into `$prefix/share/thumbnailers`
 
+The installed `.thumbnailer` file lets compatible file managers generate APK thumbnails automatically.
+
 ---
 
 ## Usage
@@ -56,13 +81,13 @@ apk-thumbnailer -i input.apk -o output.png -s SIZE
 
 ### Options
 
-| Option          | Description              |
-| --------------- | ------------------------ |
-| `-i, --input`   | Input APK file           |
-| `-o, --output`  | Output PNG file          |
-| `-s, --size`    | Thumbnail size in pixels |
-| `-v, --verbose` | Enable verbose output    |
-| `-h, --help`    | Show help message        |
+| Option          | Description                                      |
+| --------------- | ------------------------------------------------ |
+| `-i, --input`   | Input APK file                                   |
+| `-o, --output`  | Output PNG file                                  |
+| `-s, --size`    | Requested thumbnail size in pixels (square)      |
+| `-v, --verbose` | Enable verbose output                            |
+| `-h, --help`    | Show help message                                |
 
 Example:
 
@@ -74,18 +99,33 @@ apk-thumbnailer -i app.apk -o thumbnail.png -s 256
 
 ## How It Works
 
-1. Reads `AndroidManifest.xml` from the APK
-2. Finds the application icon resource
-3. Resolves icon paths and color values from `resources.arsc`
-4. Detects file MIME types to properly handle PNG, WEBP, or XML data
-5. Parses Android Binary XML to support Adaptive Icons and Vector Drawables, rendering SVG data and compositing layers
-6. Resizes and exports the thumbnail as a PNG
+1. Opens the APK as a ZIP archive and reads `AndroidManifest.xml`.
+2. Parses the binary manifest to find the application icon resource ID.
+3. Reads `resources.arsc`, resolves references, and selects the best matching configuration for the icon path and colors.
+4. Loads the icon resource and identifies its format by magic bytes: PNG, WebP, or Android Binary XML.
+5. For Adaptive Icons, resolves the `<background>` and `<foreground>` layers. Layers may be colors, raster images, or vector drawables.
+6. For Vector Drawables, converts Android vector XML into SVG, resolves referenced colors and drawables, and rasterizes it with librsvg.
+7. Renders and composites the layers with cairo, scales to the requested size, and writes the PNG thumbnail.
+
+---
+
+## Supported Icon Types
+
+| Icon type | Handling |
+| --- | --- |
+| PNG launcher icon | Decoded and scaled with cairo |
+| WebP launcher icon | Decoded with libwebp and scaled with cairo |
+| Adaptive Icon XML | Loads background and foreground layers, then composites them |
+| Vector Drawable XML | Converted to SVG and rasterized with librsvg |
+| Color drawable XML | Resolved as a solid color surface |
 
 ---
 
 ## Limitations
 
-- APK split resources are not supported
+- APK split resources are not supported.
+- Only the main `android:icon` manifest attribute is considered.
+- Framework color resolution covers common built-in colors; device-theme/dynamic color references are not resolved.
 
 ---
 
