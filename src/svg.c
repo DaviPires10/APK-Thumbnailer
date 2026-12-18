@@ -569,6 +569,7 @@ SvgElement svg_parse_color(ResourceValue color, uint32_t id) {
       result.children[0] = stop;
     }
     else {
+      svg_free_element(stop);
       free(stop);
       result.child_count = 0;
     }
@@ -649,6 +650,7 @@ void svg_free_element(SvgElement *elem) {
   if (elem->children) {
     for (size_t i = 0; i < elem->child_count; ++i) {
       svg_free_element(elem->children[i]);
+      free(elem->children[i]);
       elem->children[i] = NULL;
     }
     free(elem->children);
