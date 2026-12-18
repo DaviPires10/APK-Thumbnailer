@@ -41,6 +41,44 @@ struct Res_value {
   uint32_t data;
 };
 
+ResourceValue parse_color_value(uint8_t type, uint32_t raw) {
+  ResourceValue value = {0};
+  value.type          = type;
+  value.raw           = raw;
+
+  switch (type) {
+    case TYPE_INT_COLOR_ARGB8: {
+      uint32_t alpha     = raw >> 24;
+      uint32_t rgb       = raw << 8;
+      value.data.integer = rgb | alpha;
+      break;
+    }
+
+    case TYPE_INT_COLOR_RGB8:
+      value.data.integer = raw & 0x00FFFFFF;
+      break;
+
+    case TYPE_INT_COLOR_ARGB4: {
+      uint32_t alpha     = raw >> 12;
+      uint32_t rgb       = raw << 4;
+      value.data.integer = rgb | alpha;
+      break;
+    }
+
+    case TYPE_INT_COLOR_RGB4:
+      value.data.integer = raw & 0x0FFF;
+      break;
+
+    default:
+      value.type         = TYPE_NULL;
+      value.raw          = 0;
+      value.data.integer = 0;
+      break;
+  }
+
+  return value;
+}
+
 ResourceValue parse_resource_value(BinaryReader *reader, StringPool pool) {
   ResourceValue value = {0};
 
@@ -84,28 +122,11 @@ ResourceValue parse_resource_value(BinaryReader *reader, StringPool pool) {
       break;
     }
 
-    case TYPE_INT_COLOR_ARGB8: {
-      uint32_t alpha     = value.raw >> 24;
-      uint32_t rgb       = value.raw << 8;
-      uint32_t ret       = rgb | alpha;
-      value.data.integer = ret;
-      break;
-    }
-
+    case TYPE_INT_COLOR_ARGB8:
     case TYPE_INT_COLOR_RGB8:
-      value.data.integer = value.raw & 0x00FFFFFF;
-      break;
-
-    case TYPE_INT_COLOR_ARGB4: {
-      uint32_t alpha     = value.raw >> 12;
-      uint32_t rgb       = value.raw << 4;
-      uint32_t ret       = rgb | alpha;
-      value.data.integer = ret;
-      break;
-    }
-
+    case TYPE_INT_COLOR_ARGB4:
     case TYPE_INT_COLOR_RGB4:
-      value.data.integer = value.raw & 0x0FFF;
+      value = parse_color_value(value.type, value.raw);
       break;
 
     default:

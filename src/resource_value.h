@@ -62,5 +62,6 @@ typedef struct {
 } ResourceValue;
 
 ResourceValue parse_resource_value(BinaryReader *reader, StringPool pool);
+ResourceValue parse_color_value(uint8_t type, uint32_t raw);
 
 #endif
