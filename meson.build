@@ -12,10 +12,16 @@ project(
 
 zip_dep = dependency('libzip', version: '>=1.7.3')
 cairo_dep = dependency('cairo', version: '>=1.16.0')
-webp_dep = dependency('libwebp', version: '>=1.0.0')
 rsvg_dep = dependency('librsvg-2.0', version: '>=2.46.0')
 
-deps = [zip_dep, cairo_dep, webp_dep, rsvg_dep]
+deps = [zip_dep, cairo_dep, rsvg_dep]
+
+vendor_inc = include_directories(
+    'vendor/miniz',
+    'vendor/nanosvg',
+    'vendor/stb',
+    'vendor/tiny_webp',
+)
 
 src = files(
     'src/arsc.c',
@@ -34,6 +40,7 @@ src = files(
 executable(
     'apk-thumbnailer',
     src,
+    include_directories: vendor_inc,
     dependencies: deps,
     install: true,
     install_dir: get_option('bindir'),
@@ -41,7 +48,10 @@ executable(
 
 # Install .thumbnailer file
 thumbnailer_conf = configuration_data()
-thumbnailer_conf.set('BINDIR', join_paths(get_option('prefix'), get_option('bindir')))
+thumbnailer_conf.set(
+    'BINDIR',
+    join_paths(get_option('prefix'), get_option('bindir')),
+)
 thumbnailer_conf.set(
     'MIME_TYPES',
     'application/vnd.android.package-archive;',

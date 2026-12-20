@@ -20,11 +20,13 @@
 #include "apk.h"
 #include "svg_writer.h"
 
+#define twp_IMPLEMENTATION
+#include "tiny_webp.h"
+
 #include <cairo.h>
 #include <librsvg/rsvg.h>
 #include <stdlib.h>
 #include <string.h>
-#include <webp/decode.h>
 
 #define MAGIC_PNG 0x474E5089u
 #define MAGIC_WEBP 0x46464952u
@@ -67,14 +69,14 @@ static cairo_surface_t *load_webp(const uint8_t *data, size_t size) {
   int width  = 0;
   int height = 0;
 
-  uint8_t *rgba = WebPDecodeRGBA(data, size, &width, &height);
+  uint8_t *rgba = twp_read_from_memory((void *)data, size, &width, &height, twp_FORMAT_RGBA, 0);
   if (!rgba) {
     return NULL;
   }
 
   cairo_surface_t *surf = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, width, height);
   if (cairo_surface_status(surf) != CAIRO_STATUS_SUCCESS) {
-    WebPFree(rgba);
+    free(rgba);
     cairo_surface_destroy(surf);
     return NULL;
   }
@@ -105,7 +107,7 @@ static cairo_surface_t *load_webp(const uint8_t *data, size_t size) {
     }
   }
 
-  WebPFree(rgba);
+  free(rgba);
   cairo_surface_mark_dirty(surf);
 
   return surf;
